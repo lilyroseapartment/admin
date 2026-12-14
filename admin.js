@@ -119,13 +119,14 @@ async function onGoogleCredential(resp) {
   $('#signin-error').hidden = true;
   try {
     const data = await api('adminLogin', { credential: resp.credential });
-    startSession(data.session, data.user);
+    startSession(data.session, data.user, data);
   } catch (e) {
     showSignin(e.message);
   }
 }
 
-function startSession(session, user) {
+// `initial` is the sign-in reply: newer backends include the case list, saving a second request.
+function startSession(session, user, initial) {
   state.session = session;
   state.user = user;
   store('admin-session', session);
@@ -134,6 +135,12 @@ function startSession(session, user) {
   $('#app').hidden = false;
   $('#me-name').textContent = user.name;
   $('#me-role').textContent = user.role;
+  if (initial && Array.isArray(initial.cases)) {
+    state.cases = initial.cases;
+    state.registrationRequired = initial.registrationRequired;
+    route();
+    return;
+  }
   refreshCases().then(route).catch(e => {
     if (!(e instanceof AuthError)) $('#view').replaceChildren(h('div', { class: 'alert alert-error' }, e.message));
   });
