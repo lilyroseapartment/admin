@@ -48,7 +48,7 @@ function waNumber(phone) {
   return d.startsWith('0') ? '6' + d : d;
 }
 
-// Unit numbers usually include the block already (A-12-03); add the block only when they don't.
+// Residents type just the unit (204); add the block in front (D-204) unless they already typed it.
 function unitLabel(c) {
   const unit = String(c.unit || '');
   return unit.toUpperCase().startsWith(String(c.block).toUpperCase()) ? unit : `${c.block}-${unit}`;
@@ -486,7 +486,7 @@ async function viewResidents(view) {
     const field = (id, label, input) => h('div', {}, h('label', { for: id }, label), input);
     const opt = (v, label, cur) => h('option', { value: v, selected: v === cur }, label);
     const block = h('select', { id: 'r-block' }, opt('', 'Choose block', ''), CFG.BLOCKS.map(b => opt(b, 'Block ' + b, '')));
-    const unit = h('input', { id: 'r-unit', maxlength: 20, placeholder: 'e.g. A-2-05' });
+    const unit = h('input', { id: 'r-unit', maxlength: 20, placeholder: 'e.g. 101' });
     const phone = h('input', { id: 'r-phone', maxlength: 20, type: 'tel', placeholder: 'e.g. 012-345 6789' });
     const name = h('input', { id: 'r-name', maxlength: 100, value: r ? r.name : '' });
     const type = h('select', { id: 'r-type' }, opt('', 'Choose type', r ? r.type : ''), ['Owner', 'Tenant', 'Agent'].map(t => opt(t, t, r ? r.type : '')));
